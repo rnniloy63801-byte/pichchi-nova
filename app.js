@@ -57,11 +57,55 @@ function restoreHistory() {
   history.forEach(item => addMessage(item.text, item.role === 'user' ? 'user' : 'bot', false));
 }
 function offlineReply(question) {
-  const q = question.toLowerCase();
-  if (/পরিচয়|কে তুমি|তোমার নাম/.test(q)) return 'আমি পিচ্চি নোভা—তোমার ব্যক্তিগত বাংলা সহকারী।';
-  if (/তালিকা|কাজ/.test(q)) return '“আমার কাজ” ট্যাবে গিয়ে কাজ যোগ, সম্পন্ন বা মুছে ফেলতে পারো।';
-  if (/সময়|ঘড়ি|তারিখ/.test(q)) return `তোমার ডিভাইসের স্থানীয় সময়: ${new Date().toLocaleString('bn-BD')}`;
-  return 'এখন অনলাইন AI উত্তর পাওয়া যাচ্ছে না। ইন্টারনেট, সার্ভার ও API key সংযোগ পরীক্ষা করতে হবে। সংরক্ষিত চ্যাট ও কাজের তালিকা অফলাইনে ব্যবহার করা যাবে।';
+  const raw = String(question || '').trim();
+  const q = raw.toLowerCase();
+  const bnDigits = '০১২৩৪৫৬৭৮৯';
+  const normalized = raw.replace(/[০-৯]/g, d => String(bnDigits.indexOf(d))).replace(/×|x/gi, '*').replace(/÷/g, '/').replace(/−/g, '-');
+
+  // Small, local utilities that work without internet or API credits.
+  if (/পরিচয়|কে তুমি|তোমার নাম|নিজের সম্পর্কে/.test(q))
+    return 'আমি পিচ্চি নোভা—তোমার ব্যক্তিগত বাংলা সহকারী। ইন্টারনেট ও API ছাড়াও কিছু সাধারণ কাজ, হিসাব, সময়-তারিখ এবং সংরক্ষিত কাজের তালিকায় সাহায্য করতে পারি। জটিল বা নতুন তথ্যের জন্য অনলাইন AI প্রয়োজন।';
+  if (/হ্যালো|হাই|আসসালামু আলাইকুম|সালাম/.test(q))
+    return 'হ্যালো! 😊 আমি আছি। অফলাইন মোডে সাধারণ প্রশ্ন, ছোটখাটো হিসাব ও লেখার নমুনায় সাহায্য করতে পারি।';
+  if (/ধন্যবাদ|থ্যাংক/.test(q)) return 'স্বাগতম! 😊 আর কীভাবে সাহায্য করতে পারি?';
+  if (/তালিকা|কাজ যোগ|কাজের তালিকা|আমার কাজ/.test(q))
+    return '“আমার কাজ” ট্যাবে গিয়ে কাজ যোগ করতে পারো। কাজ সম্পন্ন হলে টিক দাও, আর প্রয়োজন না হলে মুছে ফেলো। এগুলো এই ডিভাইসেই অফলাইনে সংরক্ষিত থাকে।';
+  if (/সময়|ঘড়ি|তারিখ|আজ কত/.test(q))
+    return `তোমার ডিভাইসের স্থানীয় সময় ও তারিখ: ${new Date().toLocaleString('bn-BD', { dateStyle: 'full', timeStyle: 'short' })}`;
+  if (/ইন্টারনেট নেই|অফলাইন|অনলাইন/.test(q))
+    return 'অনলাইন মোডে সার্ভার ও API key-তে পর্যাপ্ত ক্রেডিট থাকলে উত্তর আসে। ইন্টারনেট না থাকলে বা API ক্রেডিট শেষ হলে আমি অফলাইন সহকারীর সাধারণ সুবিধাগুলো ব্যবহার করি। অফলাইনে পূর্ণাঙ্গ ChatGPT-র মতো উত্তর তৈরি করা সম্ভব নয়।';
+
+  // Evaluate only a deliberately restricted arithmetic expression.
+  const expression = normalized.replace(/\s/g, '');
+  if (/^[0-9()+*/.%\-]+$/.test(expression) && /[0-9]/.test(expression) && /[+*/%\-]/.test(expression)) {
+    try {
+      const result = Function(`"use strict"; return (${expression})`)();
+      if (Number.isFinite(result)) return `হিসাবের ফল: ${Number(result.toFixed(8)).toLocaleString('bn-BD')}`;
+    } catch { /* not a valid arithmetic expression */ }
+  }
+
+  if (/শতকরা|পার্সেন্ট|percent/.test(q)) {
+    const nums = normalized.match(/\d+(?:\.\d+)?/g);
+    if (nums && nums.length >= 2) return `${nums[1]} এর ${nums[0]}% = ${(Number(nums[1]) * Number(nums[0]) / 100).toLocaleString('bn-BD')}`;
+  }
+  if (/কিলোমিটার.*মিটার|km.*meter/.test(q)) {
+    const n = normalized.match(/\d+(?:\.\d+)?/); if (n) return `${n[0]} কিলোমিটার = ${(Number(n[0]) * 1000).toLocaleString('bn-BD')} মিটার।`;
+  }
+  if (/মিটার.*কিলোমিটার|meter.*km/.test(q)) {
+    const n = normalized.match(/\d+(?:\.\d+)?/); if (n) return `${n[0]} মিটার = ${(Number(n[0]) / 1000).toLocaleString('bn-BD')} কিলোমিটার।`;
+  }
+  if (/কেজি.*গ্রাম|kg.*gram/.test(q)) {
+    const n = normalized.match(/\d+(?:\.\d+)?/); if (n) return `${n[0]} কেজি = ${(Number(n[0]) * 1000).toLocaleString('bn-BD')} গ্রাম।`;
+  }
+  if (/গ্রাম.*কেজি|gram.*kg/.test(q)) {
+    const n = normalized.match(/\d+(?:\.\d+)?/); if (n) return `${n[0]} গ্রাম = ${(Number(n[0]) / 1000).toLocaleString('bn-BD')} কেজি।`;
+  }
+  if (/বার্তা|মেসেজ|শুভেচ্ছা|জন্মদিন/.test(q))
+    return 'একটি নমুনা বার্তা:\n“আশা করি ভালো আছো। তোমার জন্য রইল আন্তরিক শুভকামনা। ভালো থেকো, সুস্থ থেকো—এই কামনা করি।”\n\nকারও নাম বা উপলক্ষ দিলে অনলাইন AI চালু থাকলে আরও নির্দিষ্টভাবে লিখতে পারব।';
+  if (/কীভাবে কাজ করে|কী করতে পারো|সাহায্য করতে পারো/.test(q))
+    return 'অফলাইনে আমি সময়-তারিখ জানাতে, সাধারণ হিসাব ও কয়েকটি একক রূপান্তর করতে, ছোট বার্তার নমুনা দিতে এবং তোমার কাজের তালিকা ও আগের চ্যাট সংরক্ষণ করতে পারি। বিস্তৃত প্রশ্ন, সাম্প্রতিক তথ্য ও জটিল লেখা তৈরির জন্য অনলাইন AI দরকার।';
+
+  return 'আমি এখন অফলাইন সহকারী হিসেবে কাজ করছি। সাধারণ হিসাব, সময়-তারিখ, কয়েকটি একক রূপান্তর, ছোট বার্তার নমুনা এবং কাজের তালিকায় সাহায্য করতে পারি। এই প্রশ্নের পূর্ণ উত্তর দিতে অনলাইন AI প্রয়োজন; API ক্রেডিট না থাকলে অনলাইন উত্তর আসবে না।';
 }
 async function ask(question) {
   if (busy) return;
@@ -83,7 +127,8 @@ async function ask(question) {
   } catch (error) {
     pending.remove();
     const message = error.message || 'সংযোগে সমস্যা হয়েছে।';
-    addMessage(`${offlineReply(question)}\n\nকারণ: ${message}`, 'bot');
+    const quota = /no credits|insufficient_quota|quota|billing/i.test(message);
+    addMessage(`${offlineReply(question)}\n\n${quota ? 'অনলাইন AI-এর API ক্রেডিট শেষ। নতুন ক্রেডিট যোগ না করা পর্যন্ত অনলাইন উত্তর পাওয়া যাবে না; অফলাইন সুবিধাগুলো চলবে।' : `অনলাইন সংযোগের সমস্যা: ${message}`}`, 'bot');
     status.textContent = navigator.onLine ? '● AI সংযোগ নেই' : '● অফলাইন মোড';
   } finally { busy = false; }
 }

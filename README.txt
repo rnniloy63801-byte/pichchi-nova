@@ -42,3 +42,11 @@ Render-এ প্রকাশ
 নিরাপত্তা
 - OPENAI_API_KEY কখনো app.js, index.html বা public repository-তে দেবেন না।
 - production-এ শক্তিশালী unique PIN ব্যবহার করুন এবং API usage/budget monitor করুন।
+
+GROQ ONLINE AI SETUP
+1. Create a Groq API key at https://console.groq.com/keys.
+2. In Render, open this service > Environment > Add Environment Variable.
+3. Set Key to GROQ_API_KEY and Value to your private Groq key.
+4. Save Changes and wait for the new deployment to finish.
+5. Open /api/health on your app URL; provider should say groq and aiConfigured should be true.
+Never put the API key in app.js or share it publicly.
