@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pichchi-nova
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PICHCHI_ACCESS_PIN
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-6.2-sol
+      - key: OPENAI_WEB_SEARCH
+        value: "true"

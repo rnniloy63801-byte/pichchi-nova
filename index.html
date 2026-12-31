@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17132d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="পিচ্চি নোভা — ব্যক্তিগত বাংলা AI সহকারী"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>পিচ্চি নোভা</title>
+</head>
+<body>
+<main class="app">
+<header><div class="avatar">✦</div><div><h1>পিচ্চি নোভা</h1><p>তোমার ব্যক্তিগত AI সহকারী</p></div><span id="connection" class="status">● অফলাইন মোড</span></header>
+<section class="hero"><div class="orb">✧</div><h2>হ্যালো! আমি পিচ্চি নোভা</h2><p>বাংলায় লিখে বা মাইক্রোফোনে কথা বলে নির্দেশ দাও।</p></section>
+<nav class="tabs"><button class="tab active" data-tab="assistant">চ্যাট</button><button class="tab" data-tab="tasks">আমার কাজ</button><button class="tab" data-tab="settings">সেটিংস</button></nav>
+<section id="assistant" class="panel active"><div id="chat" class="chat" aria-live="polite"><div class="bubble bot">হ্যালো! 😊 আমি পিচ্চি নোভা। কীভাবে সাহায্য করতে পারি?</div></div>
+<div class="quick"><button data-msg="তোমার পরিচয় দাও">তোমার পরিচয়</button><button data-msg="আজকের কাজের তালিকা বানাও">কাজের তালিকা</button><button data-msg="একটি সুন্দর শুভেচ্ছা বার্তা লেখো">বার্তা লেখো</button></div>
+<form id="composer"><button type="button" id="mic" class="mic" aria-label="কথা বলুন">🎙</button><input id="prompt" autocomplete="off" placeholder="নোভাকে কিছু বলো..." aria-label="বার্তা লিখুন"><button class="send" type="submit">পাঠাও</button></form>
+<div class="chat-actions"><button id="speakToggle">🔊 উত্তর পড়ে শোনাবে</button><button id="exportChat">ব্যাকআপ</button><button id="clearChat">চ্যাট মুছুন</button></div></section>
+<section id="tasks" class="panel"><h3>আমার কাজের তালিকা</h3><form id="taskForm"><input id="taskInput" placeholder="নতুন কাজ লিখুন"><button class="send">যোগ করুন</button></form><ul id="taskList"></ul><p class="hint">কাজগুলো এই ডিভাইসেই সংরক্ষিত থাকবে।</p></section>
+<section id="settings" class="panel"><h3>পিচ্চি নোভার সেটিংস</h3><button id="installApp" class="install" hidden>📲 অ্যাপ ইনস্টল করুন</button><div class="setting"><div><b>ভয়েসে উত্তর</b><small>উত্তর পড়ে শোনানোর সুবিধা</small></div><input type="checkbox" id="voiceReplies" checked></div><div class="setting"><div><b>চ্যাট সংরক্ষণ</b><small>এই ডিভাইসের ব্রাউজারে কথোপকথন রাখা হবে</small></div><input type="checkbox" id="saveChats" checked></div><div class="setting"><div><b>AI সংযোগ</b><small id="apiStatus">AI সংযোগ সার্ভারের মাধ্যমে হবে; API key ফোনে রাখা হয় না</small></div><span class="pill">নিরাপদ সার্ভার</span></div><div class="setting"><div><b>ব্যক্তিগত অ্যাক্সেস PIN</b><small>হোস্টিংয়ে PIN সেট করা থাকলে এখানে দিন</small></div><input id="accessPin" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="PIN" maxlength="64" style="max-width:130px"></div><button id="savePin" type="button" class="install">PIN সংরক্ষণ</button><p class="hint">গোপনীয়তা: API key কখনো এই অ্যাপের ব্রাউজার কোডে রাখা হয় না। সার্ভারে environment variable হিসেবে রাখতে হবে।</p></section>
+<footer>পিচ্চি নোভা · Android ও iPhone-এর জন্য PWA</footer>
+</main><script src="app.js"></script>
+</body></html>

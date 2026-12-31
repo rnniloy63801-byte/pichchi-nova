@@ -1,0 +1,13 @@
+{
+  "name": "pichchi-nova",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Bengali personal AI assistant PWA for Android and iPhone",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js && node --check sw.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
